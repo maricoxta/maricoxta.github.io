@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mari Costa · Engenharia de Dados</title>
+  <meta name="description" content="Portfólio de engenharia de dados e analytics engineering da Mari Costa: pipelines, modelagem e qualidade de dados com custo zero.">
+  <meta property="og:title" content="Mari Costa · Engenharia de Dados">
+  <meta property="og:description" content="Pipelines pensados para quem consome o dado.">
+  <meta property="og:url" content="https://maricoxta.github.io/">
+  <meta name="theme-color" content="#1b1512">
+  <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="./"><span class="lua" aria-hidden="true"></span>mari costa</a>
+    <nav aria-label="Principal">
+      <a href="#projetos">Projetos</a>
+      <a href="#como-trabalho">Como trabalho</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main class="miolo">
+
+  <div class="hero">
+    <div>
+      <p class="ola">oi, eu sou a</p>
+      <h1>Mari <em>Costa</em></h1>
+      <p class="cargo">Engenheira de Dados · Analytics Engineer</p>
+      <p class="intro">
+        Vim da análise de dados para a engenharia. Construo pipelines pensando em quem vai <b>consumir</b> o dado:
+        grão bem definido, métrica que fecha com a fonte e teste de qualidade antes do dashboard.
+        No trabalho uso <b>Databricks (PySpark), Azure DevOps, SQL e Power BI</b>; nos projetos pessoais, testo stacks de <b>custo zero</b>.
+      </p>
+      <div class="botoes">
+        <a class="bt forte" href="#projetos">Ver projetos</a>
+        <a class="bt" href="https://github.com/maricoxta">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+          GitHub
+        </a>
+        <a class="bt" href="https://www.linkedin.com/in/maricoxta">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2ZM7.1 20.5H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+    </div>
+
+    <figure class="rabisco" aria-label="Rabisco de um pipeline: fonte, ingestão, transformação e consumo">
+      <svg viewBox="0 0 400 330" role="img">
+        <!-- caixas com cantos levemente tortos, como desenho à mão -->
+        <path class="caixa" d="M22 30 q2-4 6-4 h104 q5 1 5 6 v44 q-1 5-6 5 h-104 q-5-1-5-6 z"/>
+        <text class="rotulo" x="79" y="62" text-anchor="middle">API / CSV</text>
+
+        <path class="caixa" d="M232 26 q1-4 6-3 h118 q5 1 5 6 v46 q0 5-5 5 h-118 q-6-1-6-6 z"/>
+        <text class="rotulo" x="297" y="58" text-anchor="middle">ingestão</text>
+        <text class="nota" x="297" y="98" text-anchor="middle">merge idempotente</text>
+
+        <path class="caixa" d="M230 150 q2-5 7-4 h120 q5 0 5 6 v46 q-1 5-6 5 h-120 q-5 0-6-6 z"/>
+        <text class="rotulo" x="296" y="182" text-anchor="middle">modelagem</text>
+        <text class="nota" x="296" y="222" text-anchor="middle">testes ✓ frescor ✓</text>
+
+        <path class="caixa" d="M24 238 q1-5 6-4 h116 q6 1 6 6 v46 q-1 5-6 5 h-116 q-6-1-6-6 z"/>
+        <text class="rotulo" x="87" y="270" text-anchor="middle">quem decide</text>
+
+        <!-- setas pontilhadas -->
+        <path class="seta" d="M140 52 C 175 40, 195 44, 226 50"/>
+        <path class="ponta" d="M216 42 l11 8 -12 6"/>
+        <path class="seta" d="M300 108 C 310 125, 306 132, 298 143"/>
+        <path class="ponta" d="M291 134 l7 10 9-7"/>
+        <path class="seta" d="M228 186 C 180 200, 140 205, 100 230"/>
+        <path class="ponta" d="M102 219 l-4 12 13 0"/>
+
+        <text class="nota" x="60" y="128" transform="rotate(-6 60 128)">número que</text>
+        <text class="nota" x="60" y="150" transform="rotate(-6 60 150)">fecha com a fonte :)</text>
+      </svg>
+    </figure>
+  </div>
+
+  <section id="projetos">
+    <div class="titulo-secao">
+      <h2>Projetos</h2>
+      <span class="rabisco-txt">cada um com o porquê das escolhas</span>
+    </div>
+
+    <div class="projetos">
+      <a class="projeto" href="projetos/traffic-brain.html">
+        <div class="capa c1" aria-hidden="true">📈</div>
+        <div class="corpo">
+          <h3>traffic-brain</h3>
+          <p>Pipeline de Meta Ads que cruza anúncios com <b>vendas reais</b>: descobre qual anúncio vende, não só qual gera lead barato.</p>
+          <div class="chips"><span class="chip">dlt</span><span class="chip">dbt</span><span class="chip">Postgres</span><span class="chip">GitHub Actions</span></div>
+          <span class="ler">ler o case →</span>
+        </div>
+      </a>
+
+      <a class="projeto" href="projetos/legislativo.html">
+        <span class="selo">no ar!</span>
+        <div class="capa c2" aria-hidden="true">🏛️</div>
+        <div class="corpo">
+          <h3>Legislativo BR</h3>
+          <p>Dados abertos da Câmara e do Senado com jobs diários e <b>classificação de PLs por tema com ML</b>, avaliada a cada execução.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">scikit-learn</span><span class="chip">Supabase</span><span class="chip">Next.js</span></div>
+          <span class="ler">ler o case →</span>
+        </div>
+      </a>
+
+      <a class="projeto" href="projetos/painel-de-gastos.html">
+        <span class="selo">no ar!</span>
+        <div class="capa c3" aria-hidden="true">🐺</div>
+        <div class="corpo">
+          <h3>Painel de gastos</h3>
+          <p>Ingestão de extratos em <b>4 formatos</b>, categorização por regras e isolamento por usuária com Row Level Security.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Flask</span><span class="chip">Supabase RLS</span><span class="chip">Vercel</span></div>
+          <span class="ler">ler o case →</span>
+        </div>
+      </a>
+    </div>
+
+    <p class="mais">Tem mais: um planner integrado ao Google Agenda, um agente de WhatsApp e meu primeiro ETL. <a href="projetos/outros.html">ver os outros →</a></p>
+  </section>
+
+  <section id="como-trabalho">
+    <div class="titulo-secao">
+      <h2>Como eu trabalho</h2>
+    </div>
+    <div class="principios">
+      <div class="principio">
+        <div class="num">01</div>
+        <h3>Custo é requisito</h3>
+        <p>Escolho a ferramenta pelo tamanho do problema. Milhares de linhas por dia não pedem Spark: Postgres e dbt resolvem por R$ 0.</p>
+      </div>
+      <div class="principio">
+        <div class="num">02</div>
+        <h3>Qualidade antes do dashboard</h3>
+        <p>Reconciliação, contrato de schema e frescor das fontes rodam na CI, não depois que alguém reclama do número.</p>
+      </div>
+      <div class="principio">
+        <div class="num">03</div>
+        <h3>Decisão documentada</h3>
+        <p>Todo projeto explica o porquê das escolhas, o que ficou de fora, as limitações e o que eu faria diferente.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contato">
+    <div class="contato">
+      <div>
+        <h2>Vamos conversar?</h2>
+        <p>me chama para trocar ideia sobre dados</p>
+      </div>
+      <div class="botoes">
+        <a class="bt" href="https://www.linkedin.com/in/maricoxta">LinkedIn</a>
+        <a class="bt" href="https://github.com/maricoxta">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape"><span>feito à mão</span> · HTML e CSS puros, publicado no GitHub Pages por R$ 0</footer>
+
+</body>
+</html>

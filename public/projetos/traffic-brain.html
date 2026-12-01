@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>traffic-brain · Mari Costa</title>
+  <meta name="description" content="Case: pipeline de Meta Ads com dlt + dbt + Postgres que cruza anúncios com vendas reais.">
+  <meta name="theme-color" content="#1b1512">
+  <link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="../"><span class="lua" aria-hidden="true"></span>mari costa</a>
+    <nav aria-label="Principal">
+      <a href="../#projetos" aria-current="page">Projetos</a>
+      <a href="../#como-trabalho">Como trabalho</a>
+      <a href="../sobre.html">Sobre</a>
+      <a href="../#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main class="miolo">
+
+  <div class="case-topo">
+    <a class="voltar" href="../#projetos">← todos os projetos</a>
+    <h1>traffic-brain</h1>
+    <p class="resumo">Pipeline incremental da Meta Marketing API que cruza anúncios com vendas reais para responder "qual anúncio <strong>vende</strong>?", e manda as recomendações do dia por e-mail.</p>
+    <div class="chips"><span class="chip">Python</span><span class="chip">dlt</span><span class="chip">dbt-core</span><span class="chip">Postgres / Supabase</span><span class="chip">GitHub Actions</span><span class="chip">n8n</span></div>
+    <div class="botoes"><a class="bt forte" href="https://github.com/maricoxta/traffic-brain">Código no GitHub</a></div>
+
+    <div class="numeros">
+      <div class="numero"><b>28 dias</b><span>de janela reprocessada a cada carga</span></div>
+      <div class="numero"><b>8 marts</b><span>fatos, dimensões e relatórios no dbt</span></div>
+      <div class="numero"><b>R$ 0</b><span>de infraestrutura por mês</span></div>
+    </div>
+  </div>
+
+  <div class="case">
+    <nav class="indice" aria-label="Nesta página">
+      <small>nesta página</small>
+      <a href="#problema">O problema</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#decisoes">Decisões</a>
+      <a href="#atribuicao">Atribuição de vendas</a>
+      <a href="#qualidade">Qualidade de dados</a>
+      <a href="#limites">Limitações</a>
+    </nav>
+
+    <article class="texto">
+      <h2 id="problema">O problema</h2>
+      <p>Uma conta de geração de leads na Meta otimiza para <strong>lead barato</strong>. Mas lead barato não é venda: um anúncio pode ter o menor custo por lead da conta e quase nenhum comprador. A Meta não enxerga isso porque a venda acontece fora dela, na plataforma de pagamento.</p>
+      <p>O objetivo é um sistema que faça o trabalho operacional de um gestor de tráfego (monitorar, diagnosticar, recomendar e, no futuro, agir com aprovação), usando o custo por <strong>venda</strong> como régua.</p>
+
+      <h2 id="arquitetura">Arquitetura</h2>
+      <div class="diagrama">
+        <pre class="mermaid">
+flowchart LR
+  M[Meta Marketing API] --> D
+  S[Fonte sintética] --> D
+  G[Vendas · Greenn] --> D
+  D[dlt<br/>merge idempotente] --> R[(Postgres<br/>raw)]
+  R --> DBT[dbt<br/>staging → intermediate → marts<br/>snapshots + testes]
+  DBT --> MT[(marts)]
+  MT -- só leitura --> N[n8n<br/>e-mail das 8h]
+  GA[GitHub Actions] -.-> D
+  GA -.-> DBT
+        </pre>
+      </div>
+
+      <h2 id="decisoes">Decisões de engenharia</h2>
+      <div class="decisao">
+        <h3>Reprocessar uma janela, não "só ontem"</h3>
+        <p>A Meta continua atribuindo conversões a dias passados por até 28 dias. Cada carga relê a janela inteira e faz <em>merge</em> por <code>(ad_id, date_start)</code>: valores revisados são sobrescritos e nada duplica. O estado incremental fica no próprio banco, então o runner do GitHub Actions pode ser descartável.</p>
+      </div>
+      <div class="decisao">
+        <h3>Fonte trocável por contrato</h3>
+        <p>A fonte sintética devolve exatamente o formato da Graph API (números como string, orçamento em centavos, campos vazios omitidos). Deu para desenvolver e testar sem uma conta real, e trocar para a API é uma variável de ambiente. O cliente real foi validado numa conta sandbox da Meta.</p>
+      </div>
+      <div class="decisao">
+        <h3>LGPD desde a origem</h3>
+        <p>E-mail e telefone dos leads nunca chegam ao banco em texto puro: são normalizados e gravados como SHA-256. As vendas recebem a mesma regra, e o cruzamento entre lead e venda é feito hash com hash.</p>
+      </div>
+      <div class="decisao">
+        <h3>Taxas a partir de somas</h3>
+        <p>CPL da semana é o gasto da semana dividido pelos leads da semana, nunca a média dos CPLs diários. <code>reach</code> e <code>frequency</code> não são somáveis entre dias e ficam fora dos relatórios agregados.</p>
+      </div>
+      <div class="decisao">
+        <h3>Regra antes de LLM</h3>
+        <p>As recomendações (pausar, escalar, "anúncio isca") são regras explícitas no dbt, com limites editáveis e justificativa em números: auditáveis, baratas e fáceis de explicar ao dono da conta. O LLM entra onde gera texto, no briefing de lançamento, com aprovação humana (cerca de US$ 0,04 por briefing).</p>
+      </div>
+      <div class="decisao">
+        <h3>Por que não um lakehouse</h3>
+        <p>Um cliente gera milhares de linhas por dia. Spark ou Databricks seria custo e complexidade sem retorno, e o mesmo Postgres vai guardar o estado operacional das próximas fases.</p>
+      </div>
+
+      <h2 id="atribuicao">Atribuição de vendas</h2>
+      <p>Cada venda é ligada a um anúncio, em ordem de confiança:</p>
+      <ol>
+        <li><strong>UTM do link:</strong> vendas que vieram de landing page.</li>
+        <li><strong>Lead com o mesmo e-mail ou telefone (hash)</strong>, cadastrado até 30 dias antes da compra. Havendo vários, vale o último toque.</li>
+        <li>Nenhum dos dois: venda <strong>orgânica</strong>, que não conta para os anúncios.</li>
+      </ol>
+
+      <h2 id="qualidade">Qualidade de dados</h2>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>teste</th><th>garante</th></tr></thead>
+          <tbody>
+            <tr><td><code>assert_clicks_consistent</code></td><td>cliques no link ≤ cliques totais ≤ impressões</td></tr>
+            <tr><td><code>assert_lead_breakdown_consistent</code></td><td>leads totais = formulário + landing page</td></tr>
+            <tr><td><code>assert_form_leads_reconcile</code></td><td>leads dos Insights batem com os leads individuais</td></tr>
+            <tr><td><code>assert_venda_depois_do_lead</code></td><td>nenhuma venda atribuída a um lead posterior a ela</td></tr>
+            <tr><td><code>dbt source freshness</code></td><td>a carga do dia chegou</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A CI roda a pipeline inteira num Postgres descartável a cada push: lint, testes Python, <strong>duas cargas sintéticas em datas diferentes</strong> (para exercitar o reprocessamento) e <code>dbt build</code>.</p>
+
+      <h2 id="limites">Limitações e próximos passos</h2>
+      <ul>
+        <li>O conector real da plataforma de pagamento ainda não existe: as vendas vêm da fonte sintética.</li>
+        <li>Insights e leads ainda não foram validados com dados reais, porque a sandbox da Meta não veicula anúncios.</li>
+        <li>Próximas fases: execução de ações com aprovação humana e log de auditoria, depois autonomia limitada por guardrails.</li>
+      </ul>
+    </article>
+  </div>
+
+</main>
+
+<footer class="rodape"><span>feito à mão</span> · <a href="../">voltar para o início</a></footer>
+
+<script type="module" src="../assets/diagramas.js"></script>
+</body>
+</html>

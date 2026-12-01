@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de gastos · Mari Costa</title>
+  <meta name="description" content="Case: ingestão de extratos bancários em 4 formatos, categorização por regras e isolamento por usuária com Row Level Security.">
+  <meta name="theme-color" content="#1b1512">
+  <link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="../"><span class="lua" aria-hidden="true"></span>mari costa</a>
+    <nav aria-label="Principal">
+      <a href="../#projetos" aria-current="page">Projetos</a>
+      <a href="../#como-trabalho">Como trabalho</a>
+      <a href="../sobre.html">Sobre</a>
+      <a href="../#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main class="miolo">
+
+  <div class="case-topo">
+    <a class="voltar" href="../#projetos">← todos os projetos</a>
+    <h1>Painel de gastos</h1>
+    <p class="resumo">Painel de finanças pessoais para alunas de uma mentoria financeira: importa extratos de qualquer banco, categoriza os lançamentos e monta o orçamento do mês.</p>
+    <div class="chips"><span class="chip">Python</span><span class="chip">Flask</span><span class="chip">Supabase</span><span class="chip">Row Level Security</span><span class="chip">Vercel</span></div>
+    <div class="botoes"><a class="bt forte" href="https://painel-de-gastos-alcateia.vercel.app">Ver no ar</a></div>
+
+    <div class="numeros">
+      <div class="numero"><b>4 formatos</b><span>OFX, CSV, XLSX e PDF</span></div>
+      <div class="numero"><b>1 núcleo</b><span>que roda local ou na nuvem</span></div>
+      <div class="numero"><b>R$ 0</b><span>Vercel e Supabase gratuitos</span></div>
+    </div>
+  </div>
+
+  <div class="case">
+    <nav class="indice" aria-label="Nesta página">
+      <small>nesta página</small>
+      <a href="#problema">O problema</a>
+      <a href="#ingestao">Ingestão</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#decisoes">Decisões</a>
+    </nav>
+
+    <article class="texto">
+      <div class="aviso"><b>código privado</b>O app é usado por alunas reais, então o repositório é privado. Posso mostrar o código numa entrevista.</div>
+
+      <h2 id="problema">O problema</h2>
+      <p>As alunas de uma mentoria financeira preenchiam uma planilha à mão a partir dos extratos do banco. Cada banco exporta num formato diferente, e a categorização era repetitiva e sujeita a erro.</p>
+
+      <h2 id="ingestao">Ingestão</h2>
+      <ul>
+        <li>Lê <strong>OFX/QFX, CSV, Excel e PDF</strong> e detecta o formato pelo <strong>conteúdo</strong>, não pela extensão (tem banco que manda CSV com extensão errada).</li>
+        <li>Normaliza datas, valores e descrições e <strong>deduplica</strong> lançamentos já importados: reimportar o mesmo extrato não duplica nada.</li>
+        <li>Reconhece compras parceladas (<code>PARC 03/10</code>) e <strong>projeta as parcelas futuras</strong> como lançamentos previstos.</li>
+        <li>Categoriza por <strong>regras aprendidas</strong> com as correções de cada aluna.</li>
+        <li>Exporta de volta para a planilha modelo da mentoria, preservando fórmulas e gráficos.</li>
+      </ul>
+
+      <h2 id="arquitetura">Arquitetura</h2>
+      <div class="diagrama">
+        <pre class="mermaid">
+flowchart LR
+  A[Navegador<br/>HTML + JS + SVG] -- JWT --> B[Flask na Vercel]
+  B --> C[Núcleo Python<br/>ingestão, categorização, orçamento]
+  B -- token da usuária --> D[(Supabase Postgres<br/>RLS)]
+  A -- login --> E[Supabase Auth]
+  C -. modo local .-> F[(arquivos JSON)]
+        </pre>
+      </div>
+
+      <h2 id="decisoes">Decisões de engenharia</h2>
+      <div class="decisao">
+        <h3>Segurança no banco, não na aplicação</h3>
+        <p>O isolamento entre alunas é feito por <strong>Row Level Security</strong>. O servidor sempre fala com o banco usando o token da própria pessoa, nunca uma chave de serviço. Um bug na aplicação não vaza dados de outra aluna.</p>
+      </div>
+      <div class="decisao">
+        <h3>Concorrência otimista</h3>
+        <p>Cada gravação carrega uma versão. Se outra aba (ou a mentora) gravou no meio-tempo, o banco recusa e o pedido é refeito com os dados novos, em vez de um sobrescrever o outro.</p>
+      </div>
+      <div class="decisao">
+        <h3>Auditoria e consentimento</h3>
+        <p>Mentoras só abrem o painel de quem aceitou o termo. Toda edição delas vira uma revisão que a aluna aceita ou rejeita, e todo acesso fica num registro de auditoria que a própria aluna consegue ver.</p>
+      </div>
+      <div class="decisao">
+        <h3>Um núcleo, dois modos</h3>
+        <p>O mesmo código roda no computador (servidor da biblioteca padrão e arquivos JSON) e na nuvem (Flask e Supabase). A troca é feita por uma <code>ContextVar</code> que aponta para o armazenamento da vez.</p>
+      </div>
+    </article>
+  </div>
+
+</main>
+
+<footer class="rodape"><span>feito à mão</span> · <a href="../">voltar para o início</a></footer>
+<script type="module" src="../assets/diagramas.js"></script>
+</body>
+</html>
