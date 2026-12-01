@@ -1,0 +1,14 @@
+.md-typeset .hero h1 { margin-bottom: .2em; font-weight: 700; color: var(--md-default-fg-color); }
+.md-typeset .hero .subtitulo { font-size: 1.15em; opacity: .85; margin-top: 0; }
+.md-typeset .grid.cards > ul > li { transition: border-color .2s, box-shadow .2s; }
+.md-typeset .tag {
+  display: inline-block; font-size: .72em; padding: .1em .55em; margin: .15em .2em .15em 0;
+  border-radius: 1em; background: var(--md-code-bg-color); color: var(--md-default-fg-color--light);
+}
+.md-typeset .numeros { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 1.5rem; }
+.md-typeset .numeros > div {
+  flex: 1 1 140px; padding: .8rem 1rem; border-radius: .4rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .numeros strong { display: block; font-size: 1.5em; color: var(--md-primary-fg-color); }
+.md-typeset .numeros span { font-size: .8em; opacity: .8; }
