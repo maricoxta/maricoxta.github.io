@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legislativo BR · Mari Costa</title>
+  <meta name="description" content="Case: dados abertos da Câmara e do Senado com jobs diários e classificação de PLs por tema com machine learning.">
+  <meta name="theme-color" content="#1b1512">
+  <link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="../"><span class="lua" aria-hidden="true"></span>mari costa</a>
+    <nav aria-label="Principal">
+      <a href="../#projetos" aria-current="page">Projetos</a>
+      <a href="../#como-trabalho">Como trabalho</a>
+      <a href="../sobre.html">Sobre</a>
+      <a href="../#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main class="miolo">
+
+  <div class="case-topo">
+    <a class="voltar" href="../#projetos">← todos os projetos</a>
+    <h1>Legislativo BR</h1>
+    <p class="resumo">Painel de proposições da Câmara e do Senado alimentado por dois jobs diários: um carrega a <strong>situação</strong> de cada projeto de lei, e o outro <strong>classifica os PLs por tema</strong> com machine learning.</p>
+    <div class="chips"><span class="chip">Python</span><span class="chip">scikit-learn</span><span class="chip">Supabase</span><span class="chip">GitHub Actions</span><span class="chip">Next.js</span></div>
+    <div class="botoes">
+      <a class="bt forte" href="https://legislativo-dashboard.vercel.app/">Ver no ar</a>
+      <a class="bt" href="https://github.com/maricoxta/legislativo-dashboard">Código no GitHub</a>
+    </div>
+
+    <div class="numeros">
+      <div class="numero"><b>2 jobs</b><span>diários e idempotentes</span></div>
+      <div class="numero"><b>2 Casas</b><span>Câmara e Senado na mesma taxonomia</span></div>
+      <div class="numero"><b>R$ 0</b><span>Vercel, Supabase e Actions gratuitos</span></div>
+    </div>
+  </div>
+
+  <div class="case">
+    <nav class="indice" aria-label="Nesta página">
+      <small>nesta página</small>
+      <a href="#problema">O problema</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#situacao">Job 1: situação</a>
+      <a href="#classificacao">Job 2: classificação</a>
+      <a href="#limites">Limitações</a>
+    </nav>
+
+    <article class="texto">
+      <h2 id="problema">O problema</h2>
+      <p>As APIs de dados abertos do Legislativo são boas para consultar <strong>um</strong> projeto, mas ruins para perguntas agregadas:</p>
+      <ul>
+        <li>A API da Câmara <strong>não filtra por situação</strong>. Saber quantos PLs do ano estão aguardando parecer exigiria milhares de chamadas.</li>
+        <li>A Câmara indexa os temas com atraso, e o <strong>Senado não usa a mesma taxonomia</strong>. Não dá para comparar as Casas por tema.</li>
+      </ul>
+      <p>A solução foi tirar o trabalho pesado do caminho do usuário: jobs em lote gravam tabelas prontas, e o painel só lê.</p>
+
+      <h2 id="arquitetura">Arquitetura</h2>
+      <div class="diagrama">
+        <pre class="mermaid">
+flowchart LR
+  A1[Câmara<br/>arquivos anuais CSV] --> J1[Job situação<br/>06h]
+  A1 --> J2
+  A2[Câmara<br/>temas oficiais] --> J2[Job classificação<br/>07h · TF-IDF + LogReg]
+  A3[Senado API] --> J2
+  J1 --> T1[(camara_pl_situacao)]
+  J2 --> T2[(pl_temas)]
+  J2 --> T3[(classificacao_avaliacao)]
+  T1 & T2 --> N[Next.js na Vercel]
+        </pre>
+      </div>
+
+      <h2 id="situacao">Job 1: situação dos PLs</h2>
+      <div class="decisao">
+        <h3>Arquivo em lote em vez de API paginada</h3>
+        <p>A Câmara publica um CSV anual atualizado todo dia. Um download por ano substitui milhares de requisições.</p>
+      </div>
+      <div class="decisao">
+        <h3>Idempotente</h3>
+        <p>Upsert por <code>id</code> em lotes de 1.000. Rodar duas vezes no mesmo dia dá o mesmo resultado.</p>
+      </div>
+      <div class="decisao">
+        <h3>Contrato de colunas</h3>
+        <p>O job declara as colunas que espera. Se a Câmara mudar o layout do CSV, ele <strong>falha mostrando o cabeçalho recebido</strong>, em vez de gravar lixo em silêncio.</p>
+      </div>
+
+      <h2 id="classificacao">Job 2: classificação temática</h2>
+      <p>É o método do meu TCC, transformado em job de produção.</p>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>etapa</th><th>decisão</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Divisão dos dados</strong></td><td><strong>Temporal</strong>: treino nos 5 anos anteriores, validação e teste nos dois mais recentes. Uma divisão aleatória vazaria o vocabulário de leis futuras para o treino.</td></tr>
+            <tr><td><strong>Baseline</strong></td><td>Palavras-chave (M1), para provar que o modelo (M2) agrega</td></tr>
+            <tr><td><strong>Ajuste</strong></td><td>Grade de regularização e de <strong>limiar de decisão</strong>, escolhida pelo F1 na validação</td></tr>
+            <tr><td><strong>Temas raros</strong></td><td>Menos de 80 exemplos no treino ficam fora do modelo: melhor não prever do que prever ruído</td></tr>
+            <tr><td><strong>Aplicação</strong></td><td>PL já indexado mantém o <strong>tema oficial</strong>; os demais recebem o tema previsto</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="decisao">
+        <h3>Linhagem do rótulo</h3>
+        <p>Cada linha guarda a <code>origem</code> (<code>oficial</code> ou <code>modelo</code>), a versão do modelo e as probabilidades. O painel sabe o que é dado e o que é inferência.</p>
+      </div>
+      <div class="decisao">
+        <h3>Monitoramento do modelo</h3>
+        <p>Cada execução grava parâmetros, métricas e F1 por tema em <code>classificacao_avaliacao</code>. Se o modelo piorar com dados novos, o histórico mostra.</p>
+      </div>
+
+      <h2 id="limites">Limitações e próximos passos</h2>
+      <ul>
+        <li>Testes automatizados dos jobs rodando em CI.</li>
+        <li>Alerta quando o F1 cair em relação à execução anterior.</li>
+        <li>Situação dos PLs do Senado no mesmo formato da Câmara.</li>
+      </ul>
+      <div class="aviso"><b>evolução</b>Este projeto é a segunda versão do meu <a href="outros.html#agenda">primeiro ETL</a>, que classificava por palavras-chave, guardava em SQLite e dependia de um computador ligado.</div>
+    </article>
+  </div>
+
+</main>
+
+<footer class="rodape"><span>feito à mão</span> · <a href="../">voltar para o início</a></footer>
+<script type="module" src="../assets/diagramas.js"></script>
+</body>
+</html>

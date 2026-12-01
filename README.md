@@ -10,76 +10,76 @@ Cada projeto é apresentado como um case: o problema, a arquitetura, as decisõe
 
 | Peça | Escolha | Por quê |
 |---|---|---|
-| Gerador | [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) | Conteúdo em Markdown, diagramas Mermaid nativos, busca e modo escuro prontos |
+| Site | HTML e CSS puros, sem build | Mesmo jeito dos meus apps: nada para compilar, nada para quebrar |
+| Fontes | Londrina Solid, Caveat e Inter, servidas do próprio repo | Não depende do Google Fonts |
+| Diagramas | Mermaid via CDN (`assets/diagramas.js`) | Arquitetura escrita como texto, nas cores do site |
 | Hospedagem | GitHub Pages | Gratuito e no mesmo lugar do código |
-| Deploy | GitHub Actions | Cada push na `main` gera e publica o site |
-| Estilo | `docs/assets/outono.css` | Paleta outono escuro (café, mostarda e oliva) por cima do tema |
+| Deploy | GitHub Actions | Confere os links e publica a cada push na `main` |
 
 Custo: **R$ 0**.
 
 ## Estrutura
 
 ```
-├── mkdocs.yml                  # navegação, tema, paleta e extensões do Markdown
-├── requirements.txt            # versão fixa do mkdocs-material
-├── .github/workflows/deploy.yml
-└── docs/
-    ├── index.md                # página inicial (apresentação + cards)
-    ├── sobre.md
-    ├── projetos/
-    │   ├── index.md            # tabela com todos os projetos
-    │   ├── traffic-brain.md
-    │   ├── legislativo.md
-    │   ├── painel-de-gastos.md
-    │   └── outros.md
-    └── assets/
-        ├── outono.css          # paleta e componentes (tags, números de destaque)
-        └── *.png               # capturas de tela
+├── public/                      # tudo o que vai para o ar
+│   ├── index.html               # home: apresentação, projetos, como trabalho, contato
+│   ├── sobre.html
+│   ├── 404.html
+│   ├── projetos/
+│   │   ├── traffic-brain.html
+│   │   ├── legislativo.html
+│   │   ├── painel-de-gastos.html
+│   │   └── outros.html
+│   └── assets/
+│       ├── estilo.css           # paleta café/mostarda/lua e todos os componentes
+│       ├── diagramas.js         # tema do Mermaid
+│       ├── fontes/              # .woff2 das três fontes
+│       └── icone.svg, *.png
+├── scripts/checar_links.py      # falha se algum link ou âncora interna não existir
+└── .github/workflows/deploy.yml
 ```
 
 ## Rodar localmente
 
 ```bash
-pip install -r requirements.txt
-mkdocs serve        # http://127.0.0.1:8000, recarrega a cada alteração
+cd public
+python -m http.server 8000      # http://localhost:8000
 ```
 
-Antes de publicar, confira se o build passa no modo estrito, que falha com link quebrado ou página fora da navegação:
+Antes de publicar, confira os links:
 
 ```bash
-mkdocs build --strict
+python scripts/checar_links.py
 ```
 
 ## Adicionar um projeto
 
-1. Crie `docs/projetos/<nome>.md` seguindo a estrutura dos outros cases:
-   - tags da stack e botões ("Ver no ar", "Código no GitHub")
-   - bloco `numeros` com 3 destaques
-   - **O problema** → **Arquitetura** (Mermaid) → **Decisões de engenharia** → **Limitações e próximos passos**
-2. Registre a página em `nav:` no `mkdocs.yml`.
-3. Adicione uma linha em `docs/projetos/index.md` e, se for destaque, um card em `docs/index.md`.
+1. Copie `public/projetos/traffic-brain.html` para `public/projetos/<nome>.html` e troque o conteúdo. A estrutura é:
+   - `case-topo`: título, resumo, `chips` da stack, botões e o bloco `numeros` com 3 destaques
+   - `indice`: links para as seções (os `id` dos `h2`)
+   - `texto`: **O problema** → **Arquitetura** (`<pre class="mermaid">`) → **Decisões** (`div.decisao`) → **Limitações**
+2. Se tiver diagrama, mantenha o `<script type="module" src="../assets/diagramas.js">` no fim da página.
+3. Adicione um card em `public/index.html` (o `div.projetos`).
 
-Componentes disponíveis no Markdown:
+Componentes do `estilo.css`:
 
-```html
-<span class="tag">dbt</span>
-
-<div class="numeros" markdown>
-<div><strong>R$ 0</strong><span>infraestrutura mensal</span></div>
-</div>
-```
-
-```markdown
-[Ver no ar](https://...){ .md-button .md-button--primary }
-```
+| Classe | Uso |
+|---|---|
+| `.chip` | etiqueta de tecnologia |
+| `.bt`, `.bt.forte` | botão contornado / botão mostarda |
+| `.numeros > .numero` | número de destaque (`<b>` + `<span>`) |
+| `.decisao` | card de decisão de engenharia (`<h3>` + `<p>`) |
+| `.aviso` | nota lateral em oliva (`<b>` com o título) |
+| `.tabela` | envolve uma `<table>` |
+| `.selo` | etiqueta manuscrita no canto do card ("no ar!") |
 
 ## Deploy
 
-O workflow `deploy.yml` roda a cada push na `main` (ou manualmente na aba Actions): instala as dependências, faz o build com `--strict` e publica no GitHub Pages.
+O workflow `deploy.yml` roda em todo PR (só a checagem de links) e em todo push na `main` (checagem e publicação).
 
-Em **Settings → Pages**, a fonte precisa estar como **GitHub Actions**. No modo "Deploy from a branch", o GitHub publica os arquivos Markdown crus, e o site dá 404.
+Em **Settings → Pages**, a fonte precisa estar como **GitHub Actions**. No modo "Deploy from a branch", o GitHub publica a raiz do repo, e o site dá 404.
 
-> Ao trocar o CSS, prefira mudar o nome do arquivo (e o `extra_css` no `mkdocs.yml`): o GitHub Pages deixa arquivos em cache por até 10 minutos, e um nome novo obriga o navegador a baixar a versão atualizada.
+> Ao mudar o CSS de forma visível, troque o nome do arquivo (e os `<link>` das páginas): o GitHub Pages deixa arquivos em cache por até 10 minutos.
 
 ## Contato
 

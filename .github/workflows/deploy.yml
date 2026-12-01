@@ -1,9 +1,11 @@
-# Publica o site no GitHub Pages a cada push na main.
+# Publica a pasta public/ no GitHub Pages a cada push na main.
+# Não há build: o site é HTML e CSS puros. Antes de publicar, confere os links internos.
 name: deploy
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,26 +14,27 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  verificar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
-      - uses: actions/upload-pages-artifact@v3
+      - name: Links internos
+        run: python scripts/checar_links.py public
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: public
 
   deploy:
-    needs: build
+    if: github.event_name != 'pull_request'
+    needs: verificar
     runs-on: ubuntu-latest
     environment:
       name: github-pages
