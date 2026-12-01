@@ -1,12 +1,12 @@
-/* Paleta outono escuro: café, laranja queimado, âmbar e oliva */
+/* Paleta outono escuro: café, mostarda, café e oliva */
 :root {
   --outono-cafe: #1b1512;
   --outono-cafe-2: #241c18;
   --outono-cafe-3: #2f241f;
   --outono-areia: #efe4d6;
-  --outono-laranja: #e0763a;
-  --outono-ambar: #e3a948;
-  --outono-ferrugem: #a8461f;
+  --outono-mostarda: #d4a72c;
+  --outono-mostarda-clara: #e9c768;
+  --outono-mostarda-escura: #8a6a12;
   --outono-oliva: #8c8a4b;
 }
 
@@ -21,14 +21,14 @@
   --md-primary-fg-color--light: #3b2e27;
   --md-primary-fg-color--dark: #211915;
   --md-primary-bg-color: var(--outono-areia);
-  --md-accent-fg-color: var(--outono-ambar);
-  --md-typeset-a-color: var(--outono-laranja);
+  --md-accent-fg-color: var(--outono-mostarda-clara);
+  --md-typeset-a-color: var(--outono-mostarda);
   --md-code-bg-color: var(--outono-cafe-2);
   --md-code-fg-color: #e8d9c6;
   --md-footer-bg-color: #140f0d;
   --md-footer-bg-color--dark: #0f0b09;
   --md-admonition-bg-color: var(--outono-cafe-2);
-  --destaque: var(--outono-laranja);
+  --destaque: var(--outono-mostarda);
 }
 
 [data-md-color-scheme="default"] {
@@ -41,15 +41,15 @@
   --md-primary-fg-color--light: #6e3c25;
   --md-primary-fg-color--dark: #45230f;
   --md-primary-bg-color: #fbf6ef;
-  --md-accent-fg-color: var(--outono-ferrugem);
-  --md-typeset-a-color: var(--outono-ferrugem);
+  --md-accent-fg-color: var(--outono-mostarda-escura);
+  --md-typeset-a-color: var(--outono-mostarda-escura);
   --md-code-bg-color: #f2e8db;
   --md-footer-bg-color: #3a2418;
   --md-footer-bg-color--dark: #2b1a11;
-  --destaque: var(--outono-ferrugem);
+  --destaque: var(--outono-mostarda-escura);
 }
 
-/* Caixas "tip" em âmbar/laranja em vez de verde-água */
+/* Caixas "tip" em mostarda em vez de verde-água */
 .md-typeset .admonition.tip, .md-typeset details.tip { border-color: var(--destaque); }
 .md-typeset .tip > .admonition-title, .md-typeset .tip > summary {
   background-color: color-mix(in srgb, var(--destaque) 14%, transparent);
@@ -71,14 +71,14 @@
 
 /* Hero */
 .md-typeset .hero h1 { margin-bottom: .2em; font-weight: 700; color: var(--md-default-fg-color); }
-.md-typeset .hero .subtitulo { font-size: 1.15em; color: var(--outono-ambar); margin-top: 0; }
-[data-md-color-scheme="default"] .md-typeset .hero .subtitulo { color: var(--outono-ferrugem); }
+.md-typeset .hero .subtitulo { font-size: 1.15em; color: var(--outono-mostarda-clara); margin-top: 0; }
+[data-md-color-scheme="default"] .md-typeset .hero .subtitulo { color: var(--outono-mostarda-escura); }
 
 /* Cards */
 .md-typeset .grid.cards > ul > li { transition: border-color .2s, box-shadow .2s; }
 .md-typeset .grid.cards > ul > li:hover { border-color: var(--destaque); }
-.md-typeset .grid.cards .twemoji, .md-typeset .grid.cards svg { color: var(--outono-ambar); }
-[data-md-color-scheme="default"] .md-typeset .grid.cards svg { color: var(--outono-ferrugem); }
+.md-typeset .grid.cards .twemoji, .md-typeset .grid.cards svg { color: var(--outono-mostarda-clara); }
+[data-md-color-scheme="default"] .md-typeset .grid.cards svg { color: var(--outono-mostarda-escura); }
 
 .md-typeset .tag {
   display: inline-block; font-size: .72em; padding: .1em .55em; margin: .15em .2em .15em 0;
