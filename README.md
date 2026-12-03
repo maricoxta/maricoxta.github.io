@@ -83,4 +83,4 @@ Em **Settings → Pages**, a fonte precisa estar como **GitHub Actions**. No mod
 
 ## Contato
 
-[LinkedIn](https://www.linkedin.com/in/maricoxta) · [GitHub](https://github.com/maricoxta)
+[LinkedIn](https://www.linkedin.com/in/marianna-coosta) · [GitHub](https://github.com/maricoxta)
